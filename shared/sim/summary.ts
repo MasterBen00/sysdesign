@@ -166,8 +166,9 @@ export function runSimulation(design: Design, opts: RunOptions = {}): RunSummary
   const rec = new RunRecorder()
   let recordedFrom = 0
   for (let i = 0; i < warmup + duration; i++) {
-    const r = sim.step()
+    // mark before stepping, so the first recorded tick's own samples are included
     if (i === warmup) recordedFrom = sim.allLatencies.length
+    const r = sim.step()
     if (i >= warmup) rec.add(r, sim.dt)
   }
   const lat = Float64Array.from(sim.allLatencies.slice(recordedFrom)).sort()

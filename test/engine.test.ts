@@ -73,6 +73,12 @@ describe('capacity and queueing', () => {
     expect(high.nodes.s.peakLoad).toBeGreaterThan(0.9)
   })
 
+  it('run summaries include the latency samples of the first recorded tick', () => {
+    const d = chain({ rps: 400, networkMs: 0 }, service({ instances: 2, capacityRps: 500 }))
+    expect(runSimulation(d, { durationSec: 1 }).p50).toBeGreaterThan(15)
+    expect(runSimulation(d, { durationSec: 1, warmupSec: 3 }).p50).toBeGreaterThan(15)
+  })
+
   it('overload fills the queue, then requests time out', () => {
     const d = chain({ rps: 2000, networkMs: 0 }, service({ instances: 2, capacityRps: 500 }))
     d.settings.timeoutMs = 2000
