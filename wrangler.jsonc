@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sysdesign",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Lets a bare `npx wrangler deploy` (e.g. Cloudflare's Git builds) work from a clean
+  // checkout: wrangler runs this first, so the SPA in dist/client always exists.
+  "build": { "command": "npm run build:only" },
+
+  // The Vue SPA. Only /api/* runs the Worker; every other path is a static asset,
+  // with SPA fallback so /play, /challenges and /d/<id> deep links work.
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Shared designs (read-only links /d/<id>). Leave "id" out and `wrangler deploy`
+  // creates the namespace for you, or run `npx wrangler kv namespace create DESIGNS`
+  // and paste the id here.
+  "kv_namespaces": [{ "binding": "DESIGNS" }],
+
+  // Workers Rate Limiting (works on the Free plan). Period must be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "SHARE_LIMITER", "namespace_id": "6101", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  // Cloudflare creates the DNS record and certificate for the custom domain.
+  "routes": [{ "pattern": "design.baniamin.com", "custom_domain": true }]
+}
