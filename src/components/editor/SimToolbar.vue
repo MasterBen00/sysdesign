@@ -68,7 +68,7 @@ const currentMult = computed(() => trafficMultiplier(editor.meta.traffic, sim.si
     <div class="mx-1 hidden h-6 w-px bg-line sm:block" />
 
     <div class="seg !p-0.5" role="group" aria-label="Playback speed">
-      <button v-for="s in SPEEDS" :key="s" :class="{ on: sim.speed.value === s }" class="num !px-2 !py-1.5 !text-xs" :title="`${s} simulated second${s > 1 ? 's' : ''} per second`" @click="sim.speed.value = s">{{ s }}×</button>
+      <button v-for="s in SPEEDS" :key="s" :class="{ on: sim.speed.value === s }" :aria-pressed="sim.speed.value === s" class="num !px-2 !py-1.5 !text-xs" :title="`${s} simulated second${s > 1 ? 's' : ''} per second`" @click="sim.speed.value = s">{{ s }}×</button>
     </div>
 
     <div class="flex min-w-[6.5rem] flex-col gap-1 pl-1" :title="`Traffic now: ${currentMult.toFixed(2)}× baseline`">

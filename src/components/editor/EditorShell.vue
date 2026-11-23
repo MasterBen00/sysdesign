@@ -117,7 +117,10 @@ function resetChallenge() {
 // ---- keyboard ----------------------------------------------------------------
 function typing(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
-  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+  if (!t) return false
+  if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return true
+  // Space/Enter on a focused button or link activates it; don't also toggle playback
+  return (e.key === ' ' || e.key === 'Enter') && !!t.closest('button, a[href], [role="button"], [role="tab"], [role="menuitem"]')
 }
 function onKey(e: KeyboardEvent) {
   if (typing(e) || document.querySelector('[role="dialog"]')) return

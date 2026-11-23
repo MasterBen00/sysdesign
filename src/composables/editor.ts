@@ -108,18 +108,22 @@ export function createEditor(opts: { initial: Design; storageKey: string | null;
   }
 
   let timer: ReturnType<typeof setTimeout> | null = null
-  watch(fullSignature, (sig) => {
+  function scheduleSnapshot() {
     if (restoring) return
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
       if (flow.nodes.value.some((n) => n.dragging)) return
+      const sig = fullSignature.value
       if (sig === current) return
       past.value = [...past.value.slice(-HISTORY_LIMIT), current]
       future.value = []
       current = sig
       persist(sig)
     }, 250)
-  })
+  }
+  watch(fullSignature, scheduleSnapshot)
+  // A drag that pauses (>250 ms) before release leaves no later change to save; snapshot on drop.
+  flow.onNodeDragStop(scheduleSnapshot)
 
   function undo() {
     const prev = past.value[past.value.length - 1]

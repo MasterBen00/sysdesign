@@ -126,7 +126,12 @@ export function createSimRunner(editor: Editor) {
     { immediate: true },
   )
 
-  onBeforeUnmount(() => timer && clearInterval(timer))
+  onBeforeUnmount(() => {
+    if (timer) clearInterval(timer)
+    if (insightTimer) clearTimeout(insightTimer)
+    timer = null
+    playing.value = false
+  })
 
   const simTime = computed(() => tick.value?.t ?? 0)
   const running = computed(() => tick.value !== null)
