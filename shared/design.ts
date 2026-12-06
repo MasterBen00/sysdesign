@@ -36,6 +36,7 @@ export function makeEdge(source: string, target: string, fanout?: number, only?:
 }
 
 const PATTERNS: TrafficPattern[] = ['steady', 'spike', 'daily', 'ramp']
+const MAX_EDGE_ID_LENGTH = 96
 
 function str(v: unknown, max: number, fallback: string): string {
   return typeof v === 'string' ? v.slice(0, max) : fallback
@@ -93,8 +94,12 @@ export function normaliseDesign(raw: unknown): Design {
     const source = str(e.source, 64, '')
     const target = str(e.target, 64, '')
     if (!ids.has(source) || !ids.has(target) || source === target) continue
-    let id = str(e.id, 96, `e-${source}-${target}`)
-    if (edgeIds.has(id)) id = `${id}-${edgeIds.size}`
+    const baseId = (str(e.id, MAX_EDGE_ID_LENGTH, '') || `e-${source}-${target}`).slice(0, MAX_EDGE_ID_LENGTH)
+    let id = baseId
+    for (let n = edgeIds.size; edgeIds.has(id); n++) {
+      const suffix = `-${n}`
+      id = `${baseId.slice(0, MAX_EDGE_ID_LENGTH - suffix.length)}${suffix}`
+    }
     edgeIds.add(id)
     const edge: DesignEdge = { id, source, target }
     const fanout = fin(e.fanout, 0.01, 10000, 1)

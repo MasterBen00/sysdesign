@@ -21,6 +21,7 @@ import ShareDialog from './ShareDialog.vue'
 import TemplatesModal from './TemplatesModal.vue'
 import ChallengeBrief from './ChallengeBrief.vue'
 import CheckResultModal from './CheckResultModal.vue'
+import OutageDialog from './OutageDialog.vue'
 
 const props = defineProps<{ mode: 'play' | 'challenge' | 'shared'; initial: Design; storageKey: string | null; challenge?: ChallengeDef }>()
 const router = useRouter()
@@ -40,6 +41,7 @@ const phone = ref(window.matchMedia('(max-width: 767px)').matches)
 const phoneNote = ref(phone.value && props.mode === 'play')
 
 const showTemplates = ref(false)
+const showOutage = ref(false)
 const shareDesign = shallowRef<Design | null>(null)
 const result = shallowRef<CheckResult | null>(null)
 const showResult = ref(false)
@@ -123,7 +125,7 @@ function typing(e: KeyboardEvent) {
   return (e.key === ' ' || e.key === 'Enter') && !!t.closest('button, a[href], [role="button"], [role="tab"], [role="menuitem"]')
 }
 function onKey(e: KeyboardEvent) {
-  if (typing(e) || document.querySelector('[role="dialog"]')) return
+  if (typing(e) || document.querySelector('[role="dialog"], dialog[open]') || showOutage.value) return
   const mod = e.ctrlKey || e.metaKey
   const k = e.key.toLowerCase()
   if (mod && k === 'z' && !e.shiftKey) {
@@ -206,7 +208,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <main class="relative min-w-0 flex-1">
         <Canvas @templates="showTemplates = true" />
         <div class="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
-          <SimToolbar class="pointer-events-auto" :lock-traffic="mode === 'challenge'" />
+          <SimToolbar class="pointer-events-auto" :lock-traffic="mode === 'challenge'" @outage="showOutage = true" />
         </div>
         <div v-if="phoneNote" class="absolute inset-x-3 bottom-3 z-10">
           <div class="panel flex items-start gap-3 p-3 text-xs text-muted">
@@ -232,6 +234,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </section>
 
     <TemplatesModal v-if="showTemplates" @close="showTemplates = false" @pick="loadTemplate" />
+    <OutageDialog v-if="showOutage" :design="editor.toDesign()" @close="showOutage = false" />
     <ShareDialog v-if="shareDesign" :design="shareDesign" @close="shareDesign = null" />
     <CheckResultModal v-if="showResult && result && challenge" :challenge="challenge" :result="result" :next="nextChallenge" @close="showResult = false" />
   </div>

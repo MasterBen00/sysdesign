@@ -324,12 +324,21 @@ export function analyseGraph(design: Design): Graph {
   return { order: post.reverse(), backEdges, reachable }
 }
 
+export interface ComponentOutage {
+  nodeId: string
+  startSec: number
+  durationSec: number
+}
+
 export interface SimOptions {
   dt?: number
   seed?: number
   samplesPerTick?: number
   /** Keep every sampled latency (for whole-run summaries). Off for live runs to bound memory. */
   recordSamples?: boolean
+  /** Independent arrival stream for paired experiments whose latency paths may diverge. */
+  trafficSeed?: number
+  outage?: ComponentOutage
 }
 
 /** A per-sample record kept for the latency window. */
@@ -346,6 +355,9 @@ export class Simulation {
   t = 0
   private rts: RT[]
   private rng: Rng
+  private trafficRng: Rng
+  private outage?: ComponentOutage
+  private offlineNodeId: string | undefined
   private prices: PriceTable
   private timeoutSec: number
   private samples: number
@@ -362,6 +374,8 @@ export class Simulation {
     this.design = design
     this.dt = opts.dt ?? 1
     this.rng = createRng(opts.seed ?? design.settings.seed ?? 1)
+    this.trafficRng = opts.trafficSeed === undefined ? this.rng : createRng(opts.trafficSeed)
+    this.outage = opts.outage
     this.samples = opts.samplesPerTick ?? SAMPLES_PER_TICK
     this.record = !!opts.recordSamples
     this.prices = priceTable(design)
@@ -451,6 +465,7 @@ export class Simulation {
 
   /** Effective capacity (rps) of a node at its current size. */
   private capacityOf(rt: RT): number {
+    if (rt.node.id === this.offlineNodeId) return 0
     const n = rt.node
     switch (rt.kind) {
       case 'client':
@@ -494,8 +509,13 @@ export class Simulation {
       w = g.targets.map((t) => t.skew)
     }
     w = w.map((x) => Math.max(0.01, x))
+    if (rt.kind === 'loadBalancer' && this.offlineNodeId) {
+      // A health-checked load balancer skips the failed backend. Class weights can
+      // still be zero when no healthy backend accepts that request class.
+      w = w.map((weight, i) => this.rts[g.targets[i].idx].node.id === this.offlineNodeId ? 0 : weight)
+    }
     const sum = w.reduce((a, b) => a + b, 0)
-    return w.map((x) => x / sum)
+    return sum > 0 ? w.map((x) => x / sum) : w
   }
 
   /** Process one node: compute failures and waits for this tick from its arrivals. */
@@ -514,6 +534,17 @@ export class Simulation {
     rt.readLoad = 0
     rt.writeLoad = 0
     rt.capacity = this.capacityOf(rt)
+    if (rt.node.id === this.offlineNodeId) {
+      rt.fail = [1, 1]
+      rt.hit = 0
+      rt.load = lam > 0 ? Infinity : 0
+      if (rt.kind === 'queue') {
+        rt.publishFail = 1
+        rt.drain = 0
+        rt.lag = rt.qBacklog > 0 ? Infinity : 0
+      }
+      return
+    }
 
     const single = (lambda: number, capacity: number, serviceSec: number) => {
       const res = runPool(rt.pools.main, lambda, capacity, serversFor(capacity, serviceSec), serviceSec, dt, T)
@@ -847,6 +878,7 @@ export class Simulation {
   }
 
   private autoscale(rt: RT) {
+    if (rt.node.id === this.offlineNodeId) return
     const n = rt.node
     if (!hasAutoscale(n)) {
       rt.pending = []
@@ -916,6 +948,8 @@ export class Simulation {
     const dt = this.dt
     this.t += dt
     const t = this.t
+    const outage = this.outage
+    this.offlineNodeId = outage && t >= outage.startSec && t < outage.startSec + outage.durationSec ? outage.nodeId : undefined
     const mult = trafficMultiplier(this.design.traffic, t)
     this.edgeRps.clear()
 
@@ -929,7 +963,7 @@ export class Simulation {
     const clientMix: { idx: number; rps: number; read: number }[] = []
     for (const rt of this.rts) {
       if (rt.kind !== 'client') continue
-      const rps = Math.max(0, num(rt.node, 'rps', 0) * mult * (1 + 0.03 * this.rng.normal()))
+      const rps = Math.max(0, num(rt.node, 'rps', 0) * mult * (1 + 0.03 * this.trafficRng.normal()))
       const read = clamp(num(rt.node, 'readRatio', 0.9), 0, 1)
       rt.inR = rps * read
       rt.inW = rps * (1 - read)

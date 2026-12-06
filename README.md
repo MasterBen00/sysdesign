@@ -11,6 +11,7 @@ No accounts. Designs autosave in the browser; share links are read-only snapshot
 - **Canvas editor** (Vue Flow): infinite pan/zoom, 24px snap grid, minimap, drag from the palette or click to add next to the selection (auto-connected), drag between handles to connect, box select (Shift+drag), multi-select, copy/paste/duplicate, delete, undo/redo, keyboard shortcuts.
 - **13 components** with editable properties; edges have a **fan-out** (calls per request, e.g. 25 inbox writes per message, or 0.01 for batching) and can carry **all / reads only / writes only** (send reads to a DB and writes to a queue).
 - **Simulation** with steady, spike, daily and ramp traffic, 1×–8× playback, step, reset, and **live edits while running** (instances, backlogs and the clock carry over).
+- **Outage comparison** runs a healthy baseline and a timed component failure against identical seeded traffic. Compare successful-request p99, dropped requests and time to recover after the component returns.
 - **Metrics**: throughput (offered vs served), latency percentiles, errors vs throttled, estimated monthly cost, a per-component table, and an editable price table.
 - **Insights**: saturated read/write paths, autoscaling hitting its max or booting too slowly, low cache hit rates and thundering herds, queue lag and consumer slots, third-party rate limits and error leakage, what drives p99, single points of failure, idle spend, cycles and orphans.
 - **Challenges**: URL shortener, news feed, group chat, video upload pipeline, rate-limited public API and flash sale. Each has a brief, goals, hints, a starting design that doesn't cope, and a "Check my design" screen with a score, stars and per-goal feedback. Progress is kept in `localStorage`.
@@ -51,7 +52,7 @@ About 240 synthetic requests per tick walk the same call tree using the pass-1 p
 - Fluid approximation: rates, not individual requests, drive load; one-second ticks smooth sub-second bursts.
 - Poisson arrivals and exponential-ish service (M/M/c) everywhere; real systems have heavier tails and correlated load.
 - Callers don't hold threads while waiting on dependencies, so a slow DB doesn't exhaust app-server concurrency (it does add latency).
-- Read/write mix only; no per-endpoint modelling, payload sizes, bandwidth, connection pools, retries with backoff from clients, or failure injection (nodes don't crash). Single points of failure are flagged structurally.
+- Read/write mix only; no per-endpoint modelling, payload sizes, bandwidth, connection pools or retries with backoff from clients. The outage comparison models one timed component failure with load-balancer failover. Single points of failure are also flagged structurally.
 - Cache hit rates are inputs, not derived from memory size and key distribution.
 - A "daily" curve compresses a day into one cycle, so boot delays feel relatively long.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDesign, makeEdge, makeNode } from '../shared/design'
+import { emptyDesign, makeEdge, makeNode, normaliseDesign } from '../shared/design'
 import { Simulation, analyseGraph } from '../shared/sim/engine'
 import { meanWait, probWait } from '../shared/sim/queueing'
 import { runSimulation } from '../shared/sim/summary'
@@ -22,6 +22,18 @@ function runTicks(d: Design, ticks: number, seed = 1): TickResult[] {
 }
 
 const last = <T>(a: T[]) => a[a.length - 1]
+
+describe('imported designs', () => {
+  it('keeps connection IDs unique and stable across export and reimport', () => {
+    const design = chain({}, makeNode('service', 0, 0, {}, 'App', 'app'))
+    const longId = 'x'.repeat(96)
+    design.edges = ['edge-2', 'edge', 'edge', longId, longId].map((id) => makeEdge('c', 'app', undefined, undefined, id))
+
+    const imported = normaliseDesign(design)
+    expect(new Set(imported.edges.map((edge) => edge.id)).size).toBe(design.edges.length)
+    expect(normaliseDesign(imported)).toEqual(imported)
+  })
+})
 
 describe('queueing maths', () => {
   it('matches M/M/1 exactly for one server', () => {

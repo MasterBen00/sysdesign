@@ -7,6 +7,7 @@ import { useEditor } from '@/composables/editor'
 import { SPEEDS, useSim } from '@/composables/sim'
 
 const props = withDefaults(defineProps<{ compact?: boolean; lockTraffic?: boolean }>(), { compact: false, lockTraffic: false })
+const emit = defineEmits<{ outage: [] }>()
 const editor = useEditor()
 const sim = useSim()
 
@@ -21,6 +22,7 @@ const rpsText = computed({
   },
 })
 const hasClients = computed(() => editor.flow.nodes.value.some((n) => (n.data as { kind: string }).kind === 'client'))
+const hasComponents = computed(() => editor.flow.nodes.value.some((n) => (n.data as { kind: string }).kind !== 'client'))
 const phase = computed(() => {
   const d = editor.meta.traffic.durationSec
   return ((sim.simTime.value % d) / d) * 100
@@ -43,6 +45,7 @@ const currentMult = computed(() => trafficMultiplier(editor.meta.traffic, sim.si
     </button>
     <button class="icon-btn" title="Step one second (.)" aria-label="Step" :disabled="!hasClients" @click="sim.step()"><StepForward class="size-4" /></button>
     <button class="icon-btn" title="Reset run (R)" aria-label="Reset" :disabled="!sim.running.value" @click="sim.reset()"><RotateCcw class="size-4" /></button>
+    <button type="button" class="btn btn-ghost btn-sm" :disabled="!hasClients || !hasComponents" @click="emit('outage')">Compare outage</button>
 
     <div class="mx-1 hidden h-6 w-px bg-line sm:block" />
 
