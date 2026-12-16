@@ -31,6 +31,6 @@ function toggle() {
     <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
     </svg>
-    <span class="font-mono text-[0.6875rem] uppercase tracking-[0.14em]">{{ theme === 'dark' ? 'Light' : 'Dark' }}</span>
+    <span class="hidden sm:inline font-mono text-[0.6875rem] uppercase tracking-[0.14em]">{{ theme === 'dark' ? 'Light' : 'Dark' }}</span>
   </button>
 </template>
