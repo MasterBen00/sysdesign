@@ -4,11 +4,11 @@ import { compareOutage, MAX_EXPERIMENT_SECS } from '@shared/sim/outage'
 import { fmtMs, fmtNum, fmtSec } from '@shared/format'
 import type { Design } from '@shared/sim/types'
 
-const props = defineProps<{ design: Design }>()
+const props = defineProps<{ design: Design; initialNodeId?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const components = props.design.nodes.filter((node) => node.kind !== 'client')
-const nodeId = ref(components[0]?.id ?? '')
+const nodeId = ref(components.find((node) => node.id === props.initialNodeId)?.id ?? components[0]?.id ?? '')
 const durationSec = ref(Math.floor(Math.min(props.design.traffic.durationSec, MAX_EXPERIMENT_SECS)))
 const startSec = ref(Math.min(20, Math.max(1, Math.floor(durationSec.value / 4))))
 const failureSec = ref(Math.min(15, Math.max(1, Math.floor(durationSec.value / 4))))

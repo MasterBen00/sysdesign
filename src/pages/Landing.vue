@@ -1,12 +1,21 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Activity, ArrowRight, DollarSign, GitFork, Gauge, Lightbulb, Shuffle, Target, Trophy } from 'lucide-vue-next'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
 import LiveDemo from '@/components/LiveDemo.vue'
+import OutageDialog from '@/components/editor/OutageDialog.vue'
 import { CHALLENGES } from '@shared/challenges'
 import { CATALOG, KINDS } from '@shared/sim/catalog'
 import { KIND_ICON, KIND_TINT } from '@/lib/icons'
+import { templateById } from '@shared/templates'
+import type { Design } from '@shared/sim/types'
+
+const outageExample = shallowRef<Design>()
+function openOutageExample() {
+  outageExample.value = templateById('web-app')!.build()
+}
 
 const features = [
   { icon: Gauge, title: 'A real queueing model', text: 'Every component is an M/M/c queue with capacity. Delay climbs as utilisation nears 100%, backlogs build, and requests time out.' },
@@ -41,7 +50,12 @@ const features = [
         <LiveDemo />
       </div>
       <p class="mt-3 text-center text-xs text-faint">Live: a 3× spike hits. Watch autoscaling lag behind and the database write path go red.</p>
+      <div class="mt-4 text-center">
+        <button type="button" class="btn btn-ghost btn-sm" @click="openOutageExample">Try a database outage</button>
+      </div>
     </section>
+
+    <OutageDialog v-if="outageExample" :design="outageExample" :initial-node-id="outageExample.nodes.find(node => node.kind === 'database')?.id" @close="outageExample = undefined" />
 
     <section class="relative z-[1] mx-auto max-w-6xl px-5 py-20">
       <div class="eyebrow text-center">How it works</div>
