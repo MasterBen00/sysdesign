@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChevronDown, Download, FileJson, FilePlus2, GitFork, Image, LayoutTemplate, Lock, PanelLeft, PanelRight, Redo2, Share2, Target, Undo2, Upload } from 'lucide-vue-next'
+import { ChevronDown, Download, FileCode2, FileJson, FilePlus2, GitFork, Image, LayoutTemplate, Lock, PanelLeft, PanelRight, Redo2, Share2, Target, Undo2, Upload } from 'lucide-vue-next'
 import LogoMark from '@/components/ui/LogoMark.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import { useEditor } from '@/composables/editor'
@@ -16,6 +16,7 @@ const emit = defineEmits<{
   importJson: []
   exportJson: []
   exportImage: [format: 'png' | 'svg']
+  exportMermaid: []
   'update:leftOpen': [boolean]
   'update:rightOpen': [boolean]
 }>()
@@ -84,6 +85,7 @@ function act(fn: () => void) {
           <button class="menu-item" role="menuitem" @click="act(() => emit('exportJson'))"><FileJson class="size-4" />Export JSON</button>
           <button class="menu-item" role="menuitem" @click="act(() => emit('exportImage', 'png'))"><Image class="size-4" />Export PNG</button>
           <button class="menu-item" role="menuitem" @click="act(() => emit('exportImage', 'svg'))"><Image class="size-4" />Export SVG</button>
+          <button class="menu-item" role="menuitem" @click="act(() => emit('exportMermaid'))"><FileCode2 class="size-4" />Export Mermaid</button>
         </div>
       </div>
 

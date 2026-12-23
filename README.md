@@ -16,7 +16,7 @@ No accounts. Designs autosave in the browser; share links are read-only snapshot
 - **Insights**: saturated read/write paths, autoscaling hitting its max or booting too slowly, low cache hit rates and thundering herds, queue lag and consumer slots, third-party rate limits and error leakage, what drives p99, single points of failure, idle spend, cycles and orphans.
 - **Challenges**: URL shortener, news feed, group chat, video upload pipeline, rate-limited public API and flash sale. Each has a brief, goals, hints, a starting design that doesn't cope, and a "Check my design" screen with a score, stars and per-goal feedback. Progress is kept in `localStorage`.
 - **Templates**: classic web app, read-heavy content site, async write pipeline, e-commerce checkout, fragile monolith.
-- **Save and share**: autosave, JSON export/import, PNG/SVG export of the whole graph, share by link (`/d/<id>`, read-only) with Remix.
+- **Save and share**: autosave, JSON export/import, PNG/SVG export of the whole graph, Mermaid flowchart export (`.mmd`), share by link (`/d/<id>`, read-only) with Remix.
 - Dark and light themes ("Midnight Signal"), desktop-first; tablets work; phones can view and run shared designs and read challenge briefs.
 
 ## How the simulation works
@@ -70,6 +70,7 @@ shared/                 pure TS, used by the app, the Worker and the tests
   challenges.ts         6 challenges, goals, checkChallenge()
   templates.ts          reference architectures
   design.ts             validation/normalisation of untrusted designs
+  mermaid.ts            design to Mermaid flowchart
 worker/index.ts         Hono: POST /api/designs, GET /api/designs/:id (KV)
 src/                    Vue 3 SPA
   composables/editor.ts Vue Flow store + design meta, undo/redo, autosave

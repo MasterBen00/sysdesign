@@ -9,7 +9,7 @@ import type { Design } from '@shared/sim/types'
 import { createEditor, provideEditor } from '@/composables/editor'
 import { createSimRunner, provideSim } from '@/composables/sim'
 import { PLAY_KEY, loadDesign, loadProgress, recordAttempt, writeJson, type ChallengeProgress } from '@/lib/storage'
-import { exportImage, exportJson, pickJsonFile } from '@/lib/exporter'
+import { exportImage, exportJson, exportMermaid, pickJsonFile } from '@/lib/exporter'
 import { toast } from '@/lib/toast'
 import TopBar from './TopBar.vue'
 import Palette from './Palette.vue'
@@ -79,6 +79,11 @@ async function onExportImage(format: 'png' | 'svg') {
   } catch (e) {
     toast(e instanceof Error ? e.message : 'Export failed', 'error')
   }
+}
+function onExportMermaid() {
+  if (!editor.flow.nodes.value.length) return toast('Nothing to export yet', 'error')
+  exportMermaid(editor.toDesign())
+  toast('Exported Mermaid')
 }
 function share() {
   if (!editor.flow.nodes.value.length) return toast('Add some components first', 'info')
@@ -176,6 +181,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       @import-json="importJson"
       @export-json="exportJson(editor.toDesign())"
       @export-image="onExportImage"
+      @export-mermaid="onExportMermaid"
     />
 
     <div class="relative flex min-h-0 flex-1">

@@ -1,7 +1,8 @@
-// Export the canvas as PNG / SVG and the design as JSON; import JSON back.
+// Export the canvas as PNG / SVG and the design as JSON or Mermaid; import JSON back.
 
 import { getRectOfNodes, getTransformForBounds, type GraphNode } from '@vue-flow/core'
 import { normaliseDesign } from '@shared/design'
+import { toMermaid } from '@shared/mermaid'
 import type { Design } from '@shared/sim/types'
 
 function slug(name: string) {
@@ -27,6 +28,13 @@ export function exportJson(design: Design) {
   const blob = new Blob([JSON.stringify(design, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   download(`${slug(design.name)}.json`, url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function exportMermaid(design: Design) {
+  const blob = new Blob([toMermaid(design)], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  download(`${slug(design.name)}.mmd`, url)
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
