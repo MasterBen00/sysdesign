@@ -116,3 +116,7 @@ From your machine instead: `npx wrangler login`, then `npm run deploy`.
 ---
 
 Made by [Baniamin Shams](https://baniamin.com).
+
+## Licence
+
+The code is open source under the [MIT licence](LICENSE).
